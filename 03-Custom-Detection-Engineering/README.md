@@ -1,6 +1,6 @@
 # Section 03 — Custom Detection Engineering
 
-## 1. Objective
+## 1. Objective 
 
 The objective of this section was to develop, configure, and validate a custom Suricata detection rule to identify TCP SYN scanning activity.
 
