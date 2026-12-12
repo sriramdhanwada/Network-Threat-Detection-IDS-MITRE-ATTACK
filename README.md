@@ -194,8 +194,7 @@ alert tcp any any -> $HOME_NET any (msg:"LOCAL TCP SYN Scan Detected"; flags:S; 
 - Suricata loaded 53,667 rules after adding the custom rule.
 - Controlled Nmap SYN scan generated custom detection alerts.
 - Splunk recorded 980 events associated with SID `1000001`.
-- Negative detection test remained inconclusive because sensor visibility during the test could not be independently confirmed.
-
+- Five ordinary SSH connections from Kali to Ubuntu were observed in Suricata flow logs without triggering custom detection SID 1000001, confirming that the rule did not alert on this below-threshold test traffic.
 [View Section 03](03-Custom-Detection-Engineering/README.md)
 
 ---
