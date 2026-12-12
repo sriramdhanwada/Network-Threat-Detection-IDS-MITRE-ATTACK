@@ -112,6 +112,9 @@ Network-Threat-Detection-IDS-MITRE-ATTACK/
 │   ├── README.md
 │   └── Screenshots/
 │
+├── Rules/
+│   └── local.rules
+│
 └── Reports/
     ├── SOC_Network_Investigation_Report.pdf
     └── SOC_Network_Investigation_Report.docx
@@ -126,6 +129,7 @@ Network-Threat-Detection-IDS-MITRE-ATTACK/
 **Objective:** Configure Suricata IDS on Ubuntu Server and forward its EVE JSON logs to Splunk Cloud.
 
 **Activities performed:**
+
 - Installed and configured Suricata 7.0.3.
 - Configured the monitoring interface `enp0s8`.
 - Updated the Emerging Threats Open ruleset.
@@ -135,6 +139,7 @@ Network-Threat-Detection-IDS-MITRE-ATTACK/
 - Generated baseline network traffic and verified log ingestion.
 
 **Key results:**
+
 - Suricata service running successfully.
 - 53,666 rules loaded during initial configuration.
 - EVE JSON events successfully forwarded to Splunk Cloud.
@@ -149,6 +154,7 @@ Network-Threat-Detection-IDS-MITRE-ATTACK/
 **Objective:** Perform controlled network reconnaissance and investigate the resulting network traffic.
 
 **Activities performed:**
+
 - Executed Nmap SYN scan using `-sS`.
 - Performed service version detection using `-sV`.
 - Performed aggressive scanning using `-A`.
@@ -157,6 +163,7 @@ Network-Threat-Detection-IDS-MITRE-ATTACK/
 - Reviewed related Suricata events in Splunk Cloud.
 
 **Key results:**
+
 - TCP port 22 identified as open.
 - 999 of the remaining scanned ports identified as closed.
 - OpenSSH 9.6p1 Ubuntu 3ubuntu13.20 identified.
@@ -172,6 +179,7 @@ Network-Threat-Detection-IDS-MITRE-ATTACK/
 **Objective:** Develop and validate a custom Suricata rule to detect TCP SYN scanning activity.
 
 **Activities performed:**
+
 - Created a custom Suricata detection rule.
 - Configured the rule to identify TCP SYN packets.
 - Applied a detection filter based on source IP.
@@ -186,15 +194,17 @@ Network-Threat-Detection-IDS-MITRE-ATTACK/
 **Detection rule:**
 
 ```suricata
-alert tcp any any -> $HOME_NET any (msg:"LOCAL TCP SYN Scan Detected"; flags:S; flow:stateless; detection_filter: track by_src, count 20, seconds 10; sid:1000001; rev:1;)
+alert tcp any any -> $HOME_NET any (msg:"LOCAL TCP SYN scan detected"; flags:S; flow:stateless; detection_filter: track by_src, count 20, seconds 10; sid:1000001; rev:1;)
 ```
 
 **Key results:**
+
 - Custom rule successfully loaded.
 - Suricata loaded 53,667 rules after adding the custom rule.
 - Controlled Nmap SYN scan generated custom detection alerts.
 - Splunk recorded 980 events associated with SID `1000001`.
-- Five ordinary SSH connections from Kali to Ubuntu were observed in Suricata flow logs without triggering custom detection SID 1000001, confirming that the rule did not alert on this below-threshold test traffic.
+- Five ordinary SSH connections from Kali to Ubuntu were observed in Suricata flow logs without triggering custom detection SID `1000001`, confirming that the rule did not alert on this below-threshold test traffic.
+
 [View Section 03](03-Custom-Detection-Engineering/README.md)
 
 ---
@@ -206,6 +216,7 @@ alert tcp any any -> $HOME_NET any (msg:"LOCAL TCP SYN Scan Detected"; flags:S; 
 **PCAP source:** Malware-Traffic-Analysis.net — *Easy as 123*, 28 February 2026.
 
 **Activities performed:**
+
 - Acquired and extracted the exercise PCAP.
 - Examined protocol distribution and IPv4 conversations.
 - Investigated DNS and HTTP traffic.
@@ -215,6 +226,7 @@ alert tcp any any -> $HOME_NET any (msg:"LOCAL TCP SYN Scan Detected"; flags:S; 
 - Investigated traffic consistent with NetSupport Manager communication.
 
 **Key results:**
+
 - 15,512 packets analyzed.
 - 102 network conversations identified.
 - Internal host identified as `10.2.28.88`.
@@ -236,6 +248,7 @@ No malware was executed during the investigation.
 **Objective:** Consolidate detection and investigation findings, examine alert distribution and timelines, and map observed activities to MITRE ATT&CK.
 
 **Activities performed:**
+
 - Reviewed Suricata alert distribution in Splunk.
 - Investigated custom detection SID `1000001`.
 - Examined source and destination IP addresses.
