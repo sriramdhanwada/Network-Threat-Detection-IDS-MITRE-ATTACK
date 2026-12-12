@@ -126,7 +126,7 @@ The project demonstrated the following findings:
 
 - The reconnaissance activity was performed in a controlled lab environment.
 - The custom detection rule was tested against the specific scan activity used in this project.
-- The negative detection test was inconclusive because sensor visibility during the test could not be independently confirmed.
+- The negative detection testing involved two attempts. The initial TCP connect scan was inconclusive because sensor visibility during that test window was not independently confirmed. A follow-up test using five ordinary SSH connections confirmed Suricata flow-log visibility without generating custom detection SID 1000001.
 - The offline PCAP analysis identified suspicious NetSupport Manager-related communication but did not establish successful compromise.
 - Detection thresholds would require further tuning to reduce excessive alert volume in a production environment.
 
