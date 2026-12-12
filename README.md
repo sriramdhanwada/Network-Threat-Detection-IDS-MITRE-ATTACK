@@ -282,7 +282,7 @@ The 980 custom detection events represent repeated alerts generated during one c
 
 - The 980 custom detection events represent repeated alerts from one controlled scan, not separate security incidents.
 - The custom detection rule was evaluated using controlled laboratory traffic and may require further tuning in production.
-- The negative detection test was inconclusive because sensor visibility during the test could not be independently confirmed.
+- The negative detection test validated five ordinary SSH connections below the configured detection threshold. No custom alert (SID 1000001) was generated.
 - The 40 ICMP alert events were not independently correlated to a specific packet-level cause.
 - The offline PCAP investigation identified traffic consistent with NetSupport Manager communication but did not establish successful compromise.
 
@@ -293,7 +293,7 @@ The 980 custom detection events represent repeated alerts generated during one c
 - Suricata's monitoring interface must match the actual host-only adapter name; an initial misconfiguration (`eth0` vs `enp0s8`) caused a service startup failure.
 - Not every protocol produces its own EVE JSON `event_type` — ICMP traffic surfaces under `flow` and `alert` event types rather than its own `icmp` category.
 - `detection_filter` can generate alerts for subsequent qualifying packets after the threshold is met, not just once per incident. Alert-volume tuning matters even for a correctly working rule.
-- A negative test is only valid if sensor visibility during the test window is confirmed; "no alert fired" and "nothing was being watched" can look identical.
+- Negative detection testing requires confirmation of sensor visibility and traffic ingestion. In this test, five ordinary SSH connections were visible in Suricata flow logs without triggering the custom detection rule.
 
 ---
 
