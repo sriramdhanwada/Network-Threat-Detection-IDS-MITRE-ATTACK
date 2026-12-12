@@ -134,21 +134,38 @@ This behavior highlights the importance of evaluating alert volume and tuning de
 
 ## 7. Negative Detection Testing
 
-A TCP connect scan was performed from Kali Linux against the same Ubuntu target using the same 1,000-port range.
+Two negative tests were performed to validate that the custom rule does not alert on ordinary, below-threshold network traffic.
 
-Command:
+### Negative Test 1 — TCP Connect Scan (Initial Attempt)
+
+A TCP connect scan was performed against the same 1,000-port range used in the positive test, to compare connect-scan behavior against the SYN-specific custom rule.
+
+**Command:**
 
 ```bash
 sudo nmap -sT -Pn -p 1-1000 192.168.56.104
 ```
 
-The purpose was to compare TCP connect scan behavior against the custom rule, which specifically matches TCP SYN packets.
+No matching custom-rule alerts (SID `1000001`) were found in the EVE log for this test.
 
-The Nmap scan completed, but no matching custom-rule alerts with SID `1000001` were found in the December 12 EVE log records.
+**Limitation:** Sensor visibility during this specific test window was not independently confirmed. This result alone was therefore treated as inconclusive, not as a validated negative result.
 
-However, the available evidence did not independently establish that the Suricata sensor captured and recorded the test traffic during the exact test interval.
+### Negative Test 2 — Confirmed Below-Threshold SSH Traffic
 
-Therefore, this negative-test attempt is considered **inconclusive** rather than a fully validated negative result.
+To address the visibility gap identified in Negative Test 1, five ordinary SSH connections were generated from Kali to Ubuntu using `nc`.
+
+**Command:**
+
+```bash
+for i in {1..5}; do nc -zv 192.168.56.104 22; done
+```
+
+These five connections were confirmed as visible in Suricata's flow logs (`event_type=flow`), verifying that the sensor was actively capturing and recording traffic during the test window.
+
+No custom alert (SID `1000001`) was generated for this below-threshold traffic, confirming the rule correctly did not trigger on ordinary, low-volume SSH connection activity.
+
+**This test resolves the sensor-visibility gap identified in Negative Test 1 and is treated as a validated negative result.**
+
 
 ## 8. Detection Limitations
 
@@ -157,7 +174,7 @@ The following limitations were identified:
 - The custom rule focuses specifically on TCP SYN packet patterns.
 - The detection threshold may generate a high volume of alerts during large scans.
 - The 980-alert result demonstrates the need for threshold tuning and alert-volume evaluation.
-- The TCP connect scan negative-test attempt could not be conclusively validated because test-period sensor visibility was not independently confirmed.
+- The initial TCP connect scan negative-test attempt (Negative Test 1) could not be independently validated due to unconfirmed sensor visibility. A follow-up test (Negative Test 2) using confirmed-visible SSH traffic validated that the rule correctly did not alert on below-threshold activity.
 - Additional testing with different scan rates and traffic patterns would be required to evaluate detection reliability.
 
 ## 9. Screenshot Evidence
@@ -182,7 +199,7 @@ The custom Suricata detection rule was successfully developed, configured, and l
 
 A controlled Nmap SYN scan generated 980 custom detection alerts, which were successfully forwarded to and investigated in Splunk Cloud.
 
-The negative-test attempt was performed using a TCP connect scan against the same port range, but its result remained inconclusive because test-period sensor visibility could not be confirmed.
+Two negative tests were performed. The initial TCP connect scan attempt was inconclusive due to unconfirmed sensor visibility; a follow-up test using confirmed-visible SSH traffic validated that the custom rule did not alert on ordinary, below-threshold activity.
 
 This section demonstrates practical experience in custom IDS rule development, detection validation, EVE JSON log analysis, and SIEM-based alert investigation.
 
